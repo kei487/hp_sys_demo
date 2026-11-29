@@ -5,7 +5,7 @@
     "place": "サンプル会場C",
     "title": "出演予定サンプル（12月）",
     "status": "canceled",
-    "published": false
+    "published": true
   },
   {
     "date": "2026-11-01",
@@ -26,7 +26,7 @@
     "published": true
   },
   {
-    "date": "2026-06-14",
+    "date": "2027-04-14",
     "time": "13:00〜13:30",
     "place": "サンプル会場（過去）",
     "title": "過去日のサンプル",
