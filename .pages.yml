@@ -213,3 +213,26 @@ content:
         label: キャプション
         type: text
         description: 写真の下に表示する文章です。空欄でも構いません。
+
+  - name: videos
+    label: 動画ギャラリー
+    type: file
+    path: data/videos.json
+    format: json
+    list: true
+    operations:
+      delete: false
+    fields:
+      - name: title
+        label: タイトル
+        type: string
+        required: true
+      - name: video_url
+        label: 動画URL
+        type: string
+        required: true
+        description: YouTube または Vimeo の共有URLを入れてください。
+      - name: caption
+        label: キャプション
+        type: text
+        description: 動画の下に表示する文章です。空欄でも構いません。

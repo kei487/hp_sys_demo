@@ -50,6 +50,44 @@ function appendExternalLink(doc, parent, url, label, className) {
   return link;
 }
 
+function safeVideoEmbedUrl(value) {
+  const safe = safeHttpUrl(value);
+  if (!safe) return "";
+  try {
+    const url = new URL(safe, "https://example.com");
+    const host = url.hostname.toLowerCase();
+    if (host === "youtu.be") {
+      const id = url.pathname.slice(1).trim();
+      return id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}` : "";
+    }
+    if (host === "www.youtube.com" || host === "youtube.com" || host === "m.youtube.com") {
+      if (url.pathname === "/watch") {
+        const id = url.searchParams.get("v")?.trim() ?? "";
+        return id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}` : "";
+      }
+      if (url.pathname.startsWith("/embed/")) {
+        const id = url.pathname.slice("/embed/".length).trim();
+        return id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}` : "";
+      }
+      if (url.pathname.startsWith("/shorts/")) {
+        const id = url.pathname.slice("/shorts/".length).trim();
+        return id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}` : "";
+      }
+    }
+    if (host === "vimeo.com" || host === "www.vimeo.com") {
+      const id = url.pathname.split("/").filter(Boolean).at(-1) ?? "";
+      return /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}` : "";
+    }
+    if (host === "player.vimeo.com" && url.pathname.startsWith("/video/")) {
+      const id = url.pathname.slice("/video/".length).trim();
+      return /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}` : "";
+    }
+  } catch {
+    return "";
+  }
+  return "";
+}
+
 function eventDetail(event) {
   const time = textOf(event, "time");
   const place = textOf(event, "place");
@@ -379,6 +417,50 @@ function renderGallery(doc, result) {
   section.hidden = false;
 }
 
+function renderVideos(doc, result) {
+  const section = doc.getElementById("videos");
+  const mount = doc.getElementById("videos-mount");
+  if (!result?.ok || !Array.isArray(result.data)) {
+    section.hidden = false;
+    showError(doc, mount);
+    return;
+  }
+  const items = result.data.filter((item) => item && (textOf(item, "title") || textOf(item, "caption") || safeVideoEmbedUrl(textOf(item, "video_url"))));
+  clear(mount);
+  if (!items.length) {
+    section.hidden = true;
+    return;
+  }
+  const list = element(doc, "ul", "video-gallery");
+  items.forEach((item) => {
+    const embedUrl = safeVideoEmbedUrl(textOf(item, "video_url"));
+    if (!embedUrl) return;
+    const card = doc.createElement("li");
+    card.className = "video-card";
+    const frame = element(doc, "div", "video-frame");
+    const iframe = doc.createElement("iframe");
+    iframe.src = embedUrl;
+    iframe.title = textOf(item, "title") || "埋め込み動画";
+    iframe.loading = "lazy";
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.allowFullscreen = true;
+    frame.appendChild(iframe);
+    card.appendChild(frame);
+    const title = textOf(item, "title");
+    if (title) card.appendChild(element(doc, "h3", "video-title", title));
+    const caption = textOf(item, "caption");
+    if (caption) card.appendChild(element(doc, "p", "video-caption multiline", caption));
+    list.appendChild(card);
+  });
+  if (!list.childElementCount) {
+    section.hidden = true;
+    return;
+  }
+  mount.appendChild(list);
+  section.hidden = false;
+}
+
 export function renderPage(doc, content, today) {
   renderSite(doc, content.site, today);
   renderEvents(doc, content.events, today);
@@ -386,4 +468,5 @@ export function renderPage(doc, content, today) {
   renderHistory(doc, content.history);
   renderAchievements(doc, content.achievements);
   renderGallery(doc, content.gallery);
+  renderVideos(doc, content.videos);
 }

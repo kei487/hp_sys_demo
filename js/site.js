@@ -8,6 +8,7 @@ const SOURCES = [
   ["history", "./data/history.json"],
   ["achievements", "./data/achievements.json"],
   ["gallery", "./data/gallery.json"],
+  ["videos", "./data/videos.json"],
 ];
 
 export async function loadJson(path) {
