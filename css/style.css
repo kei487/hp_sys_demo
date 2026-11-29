@@ -37,6 +37,16 @@ header {
 .site-name { font-size: clamp(1.75rem, 6vw, 2.5rem); font-weight: 800; overflow-wrap: anywhere; }
 .site-name a { color: inherit; }
 .site-tagline { margin-top: 0.35rem; font-size: 0.9rem; overflow-wrap: anywhere; }
+.header-profile-photo {
+  width: 7rem;
+  height: 7rem;
+  object-fit: cover;
+  border-radius: 999px;
+  display: block;
+  margin: 0 auto 1rem;
+  border: 3px solid #fff;
+  background: #fff;
+}
 nav { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin-top: 1.25rem; font-size: 0.9rem; font-weight: 600; }
 nav a { color: #fff; padding: 0.35rem 0; }
 main { padding: 2.5rem 0 4rem; }
@@ -137,7 +147,7 @@ tr.canceled td { color: #555; }
 .profile { display: grid; grid-template-columns: 7rem 1fr; gap: 0.5rem 1rem; background: #fff; border: 1px solid #eee; border-radius: 6px; padding: 1.25rem; }
 .profile dt { font-weight: 700; color: #666; font-size: 0.875rem; }
 .profile dd { overflow-wrap: anywhere; }
-.profile-photo { width: 7rem; max-width: 100%; height: auto; border-radius: 8px; display: block; margin-bottom: 1rem; background: #fff; }
+.profile-photo { width: 7rem; max-width: 100%; height: 7rem; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 1rem; background: #fff; }
 .biography { margin-top: 1.25rem; }
 .history { list-style: none; }
 .history li { display: flex; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid #eee; color: #444; }

@@ -209,6 +209,7 @@ function renderEvents(doc, result, today) {
 }
 
 function renderSite(doc, result, today) {
+  const headerPhoto = doc.getElementById("header-profile-photo");
   const nameEl = doc.getElementById("stage-name");
   const taglineEl = doc.getElementById("site-tagline");
   const top = doc.getElementById("top-content");
@@ -219,6 +220,7 @@ function renderSite(doc, result, today) {
   if (!result?.ok || !result.data || typeof result.data !== "object" || Array.isArray(result.data)) {
     nameEl.textContent = LOAD_ERROR_MESSAGE;
     taglineEl.textContent = "";
+    clear(headerPhoto);
     showError(doc, top);
     showError(doc, profile);
     showError(doc, sns);
@@ -229,9 +231,19 @@ function renderSite(doc, result, today) {
 
   const site = result.data;
   const stageName = textOf(site, "stage_name");
+  const profileImage = textOf(site, "profile_image");
   nameEl.textContent = stageName;
   taglineEl.textContent = textOf(site, "tagline");
   if (stageName) doc.title = `${stageName} | 大道芸人`;
+
+  clear(headerPhoto);
+  appendImage(
+    doc,
+    headerPhoto,
+    profileImage,
+    stageName ? `${stageName}のプロフィール写真` : "プロフィール写真",
+    "header-profile-photo"
+  );
 
   clear(top);
   const catchphrase = textOf(site, "catchphrase");
@@ -241,7 +253,7 @@ function renderSite(doc, result, today) {
   appendImage(doc, top, textOf(site, "hero_image"), stageName ? `${stageName}の画像` : "トップ画像", "hero-image");
 
   clear(profile);
-  appendImage(doc, profile, textOf(site, "profile_image"), stageName ? `${stageName}のプロフィール写真` : "プロフィール写真", "profile-photo");
+  appendImage(doc, profile, profileImage, stageName ? `${stageName}のプロフィール写真` : "プロフィール写真", "profile-photo");
   const rows = [
     ["芸名", stageName],
     ["ジャンル", textOf(site, "genre")],

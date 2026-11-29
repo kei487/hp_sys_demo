@@ -103,9 +103,9 @@ content:
         type: image
         description: 未設定でもページは表示されます。
       - name: profile_image
-        label: プロフィール画像
+        label: プロフィール写真
         type: image
-        description: 未設定でもページは表示されます。
+        description: ヘッダーとプロフィール欄の両方に表示されます。未設定でもページは表示されます。
       - name: contact_message
         label: 問い合わせ案内
         type: text
