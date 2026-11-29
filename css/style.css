@@ -34,16 +34,23 @@ header {
   padding: 0.45rem 0.7rem;
   margin-bottom: 1rem;
 }
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+#header-profile-photo:empty { display: none; }
+#header-profile-photo { flex: 0 0 auto; }
+.header-brand-text { min-width: 0; flex: 1; }
 .site-name { font-size: clamp(1.75rem, 6vw, 2.5rem); font-weight: 800; overflow-wrap: anywhere; }
 .site-name a { color: inherit; }
 .site-tagline { margin-top: 0.35rem; font-size: 0.9rem; overflow-wrap: anywhere; }
 .header-profile-photo {
-  width: 7rem;
-  height: 7rem;
+  width: 9.5rem;
+  height: 9.5rem;
   object-fit: cover;
-  border-radius: 999px;
+  border-radius: 8px;
   display: block;
-  margin: 0 auto 1rem;
   border: 3px solid #fff;
   background: #fff;
 }
@@ -144,10 +151,24 @@ tr.canceled td { color: #555; }
 .cards h3 { font-size: 1rem; color: #c0392b; margin-bottom: 0.4rem; overflow-wrap: anywhere; }
 .cards p { font-size: 0.9rem; color: #555; overflow-wrap: anywhere; }
 .cards img { width: 100%; height: auto; border-radius: 4px; margin-bottom: 0.75rem; background: #fff; }
+.profile-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+.profile-photo-wrap { flex: 0 0 auto; }
+.profile-body { min-width: 0; flex: 1; }
 .profile { display: grid; grid-template-columns: 7rem 1fr; gap: 0.5rem 1rem; background: #fff; border: 1px solid #eee; border-radius: 6px; padding: 1.25rem; }
 .profile dt { font-weight: 700; color: #666; font-size: 0.875rem; }
 .profile dd { overflow-wrap: anywhere; }
-.profile-photo { width: 7rem; max-width: 100%; height: 7rem; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 1rem; background: #fff; }
+.profile-photo {
+  width: 9.5rem;
+  height: 9.5rem;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+  background: #fff;
+}
 .biography { margin-top: 1.25rem; }
 .history { list-style: none; }
 .history li { display: flex; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid #eee; color: #444; }
@@ -246,6 +267,15 @@ footer .credit { color: #888; }
 @media (max-width: 720px) {
   .event-table { display: none; }
   .event-cards { display: grid; }
+  .header-brand,
+  .profile-layout {
+    align-items: flex-start;
+  }
+  .header-profile-photo,
+  .profile-photo {
+    width: 7.5rem;
+    height: 7.5rem;
+  }
   .profile { grid-template-columns: 1fr; }
   .history li { flex-direction: column; gap: 0.15rem; }
   .next-box { padding: 1.1rem; }

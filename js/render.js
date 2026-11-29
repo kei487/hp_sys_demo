@@ -253,7 +253,11 @@ function renderSite(doc, result, today) {
   appendImage(doc, top, textOf(site, "hero_image"), stageName ? `${stageName}の画像` : "トップ画像", "hero-image");
 
   clear(profile);
-  appendImage(doc, profile, profileImage, stageName ? `${stageName}のプロフィール写真` : "プロフィール写真", "profile-photo");
+  const layout = element(doc, "div", "profile-layout");
+  const photoWrap = element(doc, "div", "profile-photo-wrap");
+  appendImage(doc, photoWrap, profileImage, stageName ? `${stageName}のプロフィール写真` : "プロフィール写真", "profile-photo");
+  if (photoWrap.childElementCount) layout.appendChild(photoWrap);
+  const body = element(doc, "div", "profile-body");
   const rows = [
     ["芸名", stageName],
     ["ジャンル", textOf(site, "genre")],
@@ -266,10 +270,12 @@ function renderSite(doc, result, today) {
       dl.appendChild(element(doc, "dt", null, label));
       dl.appendChild(element(doc, "dd", null, value));
     });
-    profile.appendChild(dl);
+    body.appendChild(dl);
   }
   const biography = textOf(site, "biography");
-  if (biography) profile.appendChild(element(doc, "p", "text biography multiline", biography));
+  if (biography) body.appendChild(element(doc, "p", "text biography multiline", biography));
+  if (body.childElementCount) layout.appendChild(body);
+  if (layout.childElementCount) profile.appendChild(layout);
 
   const snsLinks = [
     [textOf(site, "instagram_url"), "Instagram"],
