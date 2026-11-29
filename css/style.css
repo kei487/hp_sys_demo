@@ -155,6 +155,30 @@ tr.canceled td { color: #555; }
 .gallery figure { margin: 0; background: #fff; border: 1px solid #f0d9b5; border-radius: 6px; overflow: hidden; }
 .gallery img { width: 100%; height: auto; display: block; background: #fff; }
 .gallery figcaption { padding: 0.6rem 0.75rem; font-size: 0.85rem; color: #555; overflow-wrap: anywhere; }
+.sns-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.sns-list a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.55rem 1.1rem;
+  background: #fff;
+  border: 2px solid #1a1a2e;
+  border-radius: 4px;
+  color: #1a1a2e;
+  font-size: 0.875rem;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 #1a1a2e;
+}
+.sns-list a:hover {
+  text-decoration: none;
+  background: #fff3e0;
+}
 .contact-box { background: #fff; border: 2px dashed #e74c3c; border-radius: 8px; padding: 1.25rem; }
 .contact-box p + p { margin-top: 0.75rem; }
 .contact-box .email { font-weight: 700; color: #c0392b; overflow-wrap: anywhere; }
@@ -169,6 +193,7 @@ tr.canceled td { color: #555; }
 footer { background: #1a1a2e; color: #aaa; padding: 1.5rem 0; text-align: center; font-size: 0.8rem; }
 footer a { color: #f39c12; }
 footer p + p { margin-top: 0.35rem; }
+footer .credit { color: #888; }
 @media (max-width: 720px) {
   .event-table { display: none; }
   .event-cards { display: grid; }

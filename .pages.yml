@@ -116,6 +116,22 @@ content:
       - name: instagram_url
         label: InstagramのURL
         type: string
+        description: 空欄でも構いません。SNS欄にリンクとして表示されます。
+      - name: youtube_url
+        label: YouTubeのURL
+        type: string
+        description: 空欄でも構いません。
+      - name: x_url
+        label: X（旧Twitter）のURL
+        type: string
+        description: 空欄でも構いません。
+      - name: facebook_url
+        label: FacebookのURL
+        type: string
+        description: 空欄でも構いません。
+      - name: tiktok_url
+        label: TikTokのURL
+        type: string
         description: 空欄でも構いません。
       - name: inquiry_url
         label: 問い合わせフォームのURL

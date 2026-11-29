@@ -175,6 +175,7 @@ function renderSite(doc, result, today) {
   const taglineEl = doc.getElementById("site-tagline");
   const top = doc.getElementById("top-content");
   const profile = doc.getElementById("profile-content");
+  const sns = doc.getElementById("sns-mount");
   const contact = doc.getElementById("contact-box");
   const footer = doc.getElementById("footer-content");
   if (!result?.ok || !result.data || typeof result.data !== "object" || Array.isArray(result.data)) {
@@ -182,6 +183,7 @@ function renderSite(doc, result, today) {
     taglineEl.textContent = "";
     showError(doc, top);
     showError(doc, profile);
+    showError(doc, sns);
     showError(doc, contact);
     showError(doc, footer);
     return;
@@ -219,6 +221,26 @@ function renderSite(doc, result, today) {
   const biography = textOf(site, "biography");
   if (biography) profile.appendChild(element(doc, "p", "text biography multiline", biography));
 
+  const snsLinks = [
+    [textOf(site, "instagram_url"), "Instagram"],
+    [textOf(site, "youtube_url"), "YouTube"],
+    [textOf(site, "x_url"), "X"],
+    [textOf(site, "facebook_url"), "Facebook"],
+    [textOf(site, "tiktok_url"), "TikTok"],
+  ].filter(([url]) => safeHttpUrl(url));
+  clear(sns);
+  if (snsLinks.length) {
+    const list = element(doc, "ul", "sns-list");
+    snsLinks.forEach(([url, label]) => {
+      const item = doc.createElement("li");
+      appendExternalLink(doc, item, url, label, null);
+      list.appendChild(item);
+    });
+    sns.appendChild(list);
+  } else {
+    sns.appendChild(element(doc, "p", "empty-message", "SNSリンクはまだ設定されていません"));
+  }
+
   const message = textOf(site, "contact_message");
   const email = safeEmail(textOf(site, "contact_email"));
   clear(contact);
@@ -230,15 +252,11 @@ function renderSite(doc, result, today) {
     line.appendChild(link);
     contact.appendChild(line);
   }
-  [
-    [textOf(site, "instagram_url"), "Instagram"],
-    [textOf(site, "inquiry_url"), "お問い合わせフォーム"],
-  ].forEach(([url, label]) => {
-    if (!safeHttpUrl(url)) return;
+  if (safeHttpUrl(textOf(site, "inquiry_url"))) {
     const line = element(doc, "p");
-    appendExternalLink(doc, line, url, label, null);
+    appendExternalLink(doc, line, textOf(site, "inquiry_url"), "お問い合わせフォーム", null);
     contact.appendChild(line);
-  });
+  }
   if (!contact.childElementCount) {
     contact.appendChild(element(doc, "p", "empty-message", "問い合わせ先はまだ設定されていません"));
   }
@@ -257,6 +275,7 @@ function renderSite(doc, result, today) {
     ? `© ${year} ${stageName}. All rights reserved.`
     : `© ${year} All rights reserved.`;
   footer.appendChild(element(doc, "p", null, copy));
+  footer.appendChild(element(doc, "p", "credit", "Create by Keitaro NAKAMURA"));
 }
 
 function renderPerformances(doc, result) {
