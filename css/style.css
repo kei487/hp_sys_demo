@@ -54,8 +54,24 @@ header {
   border: 3px solid #fff;
   background: #fff;
 }
-nav { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin-top: 1.25rem; font-size: 0.9rem; font-weight: 600; }
-nav a { color: #fff; padding: 0.35rem 0; }
+nav {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1.25rem;
+  font-size: clamp(0.68rem, 1.55vw, 0.85rem);
+  font-weight: 600;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+nav a {
+  color: #fff;
+  padding: 0.35rem 0;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
 nav a[hidden] { display: none; }
 main { padding: 2.5rem 0 4rem; }
 section { margin-bottom: 2.5rem; }
