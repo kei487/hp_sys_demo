@@ -171,9 +171,9 @@ tr.canceled td { color: #555; }
 }
 .biography { margin-top: 1.25rem; }
 .history { list-style: none; }
-.history li { display: flex; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid #eee; color: #444; }
+.history li { display: flex; gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid #eee; color: #444; }
 .history li:last-child { border-bottom: none; }
-.history .year { flex: 0 0 6.5rem; font-size: 0.875rem; color: #888; font-weight: 600; }
+.history .year { flex: 0 0 auto; white-space: nowrap; font-size: 0.875rem; color: #888; font-weight: 600; }
 .history .desc { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .achievements { list-style: none; color: #444; }
 .achievements li {
