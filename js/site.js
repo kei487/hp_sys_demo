@@ -11,6 +11,7 @@ const SOURCES = [
   ["mayumuto", "./data/mayumuto.json"],
   ["gallery", "./data/gallery.json"],
   ["videos", "./data/videos.json"],
+  ["sns", "./data/sns.json"],
 ];
 
 export async function loadJson(path) {

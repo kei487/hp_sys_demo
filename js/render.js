@@ -265,7 +265,6 @@ function renderSite(doc, result, today) {
   const nameEl = doc.getElementById("stage-name");
   const taglineEl = doc.getElementById("site-tagline");
   const profile = doc.getElementById("profile-content");
-  const sns = doc.getElementById("sns-mount");
   const contact = doc.getElementById("contact-box");
   const footer = doc.getElementById("footer-content");
   if (!result?.ok || !result.data || typeof result.data !== "object" || Array.isArray(result.data)) {
@@ -273,7 +272,6 @@ function renderSite(doc, result, today) {
     taglineEl.textContent = "";
     clear(headerPhoto);
     showError(doc, profile);
-    showError(doc, sns);
     showError(doc, contact);
     showError(doc, footer);
     return;
@@ -297,9 +295,7 @@ function renderSite(doc, result, today) {
 
   clear(profile);
   const catchphrase = textOf(site, "catchphrase");
-  const introduction = textOf(site, "introduction");
   if (catchphrase) profile.appendChild(element(doc, "p", "lead multiline", catchphrase));
-  if (introduction) profile.appendChild(element(doc, "p", "text multiline", introduction));
 
   const heroImage = textOf(site, "hero_image");
   const sectionPhoto = heroImage || profileImage;
@@ -331,26 +327,6 @@ function renderSite(doc, result, today) {
 
   if (!profile.childElementCount) {
     profile.appendChild(element(doc, "p", "empty-message", "プロフィールはまだ登録されていません"));
-  }
-
-  const snsLinks = [
-    [textOf(site, "instagram_url"), "Instagram"],
-    [textOf(site, "youtube_url"), "YouTube"],
-    [textOf(site, "x_url"), "X"],
-    [textOf(site, "facebook_url"), "Facebook"],
-    [textOf(site, "tiktok_url"), "TikTok"],
-  ].filter(([url]) => safeHttpUrl(url));
-  clear(sns);
-  if (snsLinks.length) {
-    const list = element(doc, "ul", "sns-list");
-    snsLinks.forEach(([url, label]) => {
-      const item = doc.createElement("li");
-      appendExternalLink(doc, item, url, label, null);
-      list.appendChild(item);
-    });
-    sns.appendChild(list);
-  } else {
-    sns.appendChild(element(doc, "p", "empty-message", "SNSリンクはまだ設定されていません"));
   }
 
   const message = textOf(site, "contact_message");
@@ -388,6 +364,33 @@ function renderSite(doc, result, today) {
     : `© ${year} All rights reserved.`;
   footer.appendChild(element(doc, "p", null, copy));
   footer.appendChild(element(doc, "p", "credit", "Create by Keitaro NAKAMURA"));
+}
+
+function renderSns(doc, result) {
+  const sns = doc.getElementById("sns-mount");
+  if (!result?.ok || !result.data || typeof result.data !== "object" || Array.isArray(result.data)) {
+    showError(doc, sns);
+    return;
+  }
+  const data = result.data;
+  const snsLinks = [
+    [textOf(data, "instagram_url"), "Instagram"],
+    [textOf(data, "youtube_url"), "YouTube"],
+    [textOf(data, "x_url"), "X"],
+    [textOf(data, "tiktok_url"), "TikTok"],
+  ].filter(([url]) => safeHttpUrl(url));
+  clear(sns);
+  if (snsLinks.length) {
+    const list = element(doc, "ul", "sns-list");
+    snsLinks.forEach(([url, label]) => {
+      const item = doc.createElement("li");
+      appendExternalLink(doc, item, url, label, null);
+      list.appendChild(item);
+    });
+    sns.appendChild(list);
+  } else {
+    sns.appendChild(element(doc, "p", "empty-message", "SNSリンクはまだ設定されていません"));
+  }
 }
 
 function renderPerformances(doc, result) {
@@ -709,4 +712,5 @@ export function renderPage(doc, content, today) {
   renderMayumuto(doc, content.mayumuto);
   renderGallery(doc, content.gallery);
   renderVideos(doc, content.videos);
+  renderSns(doc, content.sns);
 }

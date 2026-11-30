@@ -16,7 +16,7 @@ content:
     type: group
     items:
       - name: site
-        label: プロフィール・連絡先・SNS
+        label: プロフィール・連絡先
         type: file
         path: data/site.json
         format: json
@@ -43,14 +43,10 @@ content:
             label: キャッチコピー
             type: text
             description: プロフィール欄の見出しです。改行はそのまま反映されます。
-          - name: introduction
-            label: 紹介文
-            type: text
-            description: キャッチコピーの下に出る文章です。
           - name: hero_image
             label: プロフィール欄の写真
             type: image
-            description: 紹介文の下に表示されます。未設定のときはヘッダー写真を使います。
+            description: キャッチコピーの下に表示されます。未設定のときはヘッダー写真を使います。
           - name: genre
             label: ジャンル
             type: string
@@ -70,26 +66,6 @@ content:
             description: 空欄のときはメールリンクを出しません。
           - name: inquiry_url
             label: 問い合わせフォームのURL
-            type: string
-            description: 空欄でも構いません。
-          - name: instagram_url
-            label: InstagramのURL
-            type: string
-            description: 空欄でも構いません。SNS欄にリンクとして表示されます。
-          - name: youtube_url
-            label: YouTubeのURL
-            type: string
-            description: 空欄でも構いません。
-          - name: x_url
-            label: X（旧Twitter）のURL
-            type: string
-            description: 空欄でも構いません。
-          - name: facebook_url
-            label: FacebookのURL
-            type: string
-            description: 空欄でも構いません。
-          - name: tiktok_url
-            label: TikTokのURL
             type: string
             description: 空欄でも構いません。
 
@@ -326,3 +302,28 @@ content:
         label: キャプション
         type: text
         description: 動画の下に表示する文章です。空欄でも構いません。
+
+  - name: sns
+    label: SNS
+    type: file
+    path: data/sns.json
+    format: json
+    operations:
+      delete: false
+    fields:
+      - name: instagram_url
+        label: InstagramのURL
+        type: string
+        description: 空欄でも構いません。SNS欄にリンクとして表示されます。
+      - name: youtube_url
+        label: YouTubeのURL
+        type: string
+        description: 空欄でも構いません。
+      - name: x_url
+        label: X（旧Twitter）のURL
+        type: string
+        description: 空欄でも構いません。
+      - name: tiktok_url
+        label: TikTokのURL
+        type: string
+        description: 空欄でも構いません。
