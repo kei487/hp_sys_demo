@@ -208,11 +208,62 @@ function renderEvents(doc, result, today) {
   list.append(renderTable(doc, upcoming, next), renderCards(doc, upcoming, next));
 }
 
+function appendOptionalImages(doc, parent, urls, altPrefix, listClass) {
+  const safeUrls = urls.map((url) => safeHttpUrl(url)).filter(Boolean);
+  if (!safeUrls.length) return;
+  const list = element(doc, "ul", listClass);
+  safeUrls.forEach((url, index) => {
+    const item = doc.createElement("li");
+    appendImage(doc, item, url, `${altPrefix}${index + 1}`, null);
+    if (item.childElementCount) list.appendChild(item);
+  });
+  if (list.childElementCount) parent.appendChild(list);
+}
+
+function renderStorySection(doc, mount, result, emptyMessage, altPrefix, imageKeys, listClass) {
+  if (!result?.ok || !result.data || typeof result.data !== "object" || Array.isArray(result.data)) {
+    showError(doc, mount);
+    return;
+  }
+  const data = result.data;
+  const body = textOf(data, "body");
+  const images = imageKeys.map((key) => textOf(data, key));
+  clear(mount);
+  if (body) mount.appendChild(element(doc, "p", "text multiline", body));
+  appendOptionalImages(doc, mount, images, altPrefix, listClass);
+  if (!mount.childElementCount) {
+    mount.appendChild(element(doc, "p", "empty-message", emptyMessage));
+  }
+}
+
+function renderEncounter(doc, result) {
+  renderStorySection(
+    doc,
+    doc.getElementById("encounter-mount"),
+    result,
+    "大道芸との出逢いはまだ登録されていません",
+    "大道芸との出逢いの写真",
+    ["image_1", "image_2"],
+    "story-images story-images-pair"
+  );
+}
+
+function renderMayumuto(doc, result) {
+  renderStorySection(
+    doc,
+    doc.getElementById("mayumuto-mount"),
+    result,
+    "パントマイム舞⭐︎夢⭐︎踏についての文章はまだ登録されていません",
+    "パントマイム舞⭐︎夢⭐︎踏の写真",
+    ["image_1", "image_2", "image_3"],
+    "story-images"
+  );
+}
+
 function renderSite(doc, result, today) {
   const headerPhoto = doc.getElementById("header-profile-photo");
   const nameEl = doc.getElementById("stage-name");
   const taglineEl = doc.getElementById("site-tagline");
-  const top = doc.getElementById("top-content");
   const profile = doc.getElementById("profile-content");
   const sns = doc.getElementById("sns-mount");
   const contact = doc.getElementById("contact-box");
@@ -221,7 +272,6 @@ function renderSite(doc, result, today) {
     nameEl.textContent = LOAD_ERROR_MESSAGE;
     taglineEl.textContent = "";
     clear(headerPhoto);
-    showError(doc, top);
     showError(doc, profile);
     showError(doc, sns);
     showError(doc, contact);
@@ -245,21 +295,26 @@ function renderSite(doc, result, today) {
     "header-profile-photo"
   );
 
-  clear(top);
+  clear(profile);
   const catchphrase = textOf(site, "catchphrase");
   const introduction = textOf(site, "introduction");
-  if (catchphrase) top.appendChild(element(doc, "p", "lead multiline", catchphrase));
-  if (introduction) top.appendChild(element(doc, "p", "text multiline", introduction));
-  appendImage(doc, top, textOf(site, "hero_image"), stageName ? `${stageName}の画像` : "トップ画像", "hero-image");
+  if (catchphrase) profile.appendChild(element(doc, "p", "lead multiline", catchphrase));
+  if (introduction) profile.appendChild(element(doc, "p", "text multiline", introduction));
 
-  clear(profile);
-  const layout = element(doc, "div", "profile-layout");
-  const photoWrap = element(doc, "div", "profile-photo-wrap");
-  appendImage(doc, photoWrap, profileImage, stageName ? `${stageName}のプロフィール写真` : "プロフィール写真", "profile-photo");
-  if (photoWrap.childElementCount) layout.appendChild(photoWrap);
-  const body = element(doc, "div", "profile-body");
+  const heroImage = textOf(site, "hero_image");
+  const sectionPhoto = heroImage || profileImage;
+  appendImage(
+    doc,
+    profile,
+    sectionPhoto,
+    stageName ? `${stageName}の写真` : "プロフィール写真",
+    "hero-image"
+  );
+
+  const details = element(doc, "div", "profile-details");
   const rows = [
     ["芸名", stageName],
+    ["本名", textOf(site, "real_name")],
     ["ジャンル", textOf(site, "genre")],
     ["活動エリア", textOf(site, "area")],
     ["出演時間", textOf(site, "duration")],
@@ -270,12 +325,13 @@ function renderSite(doc, result, today) {
       dl.appendChild(element(doc, "dt", null, label));
       dl.appendChild(element(doc, "dd", null, value));
     });
-    body.appendChild(dl);
+    details.appendChild(dl);
   }
-  const biography = textOf(site, "biography");
-  if (biography) body.appendChild(element(doc, "p", "text biography multiline", biography));
-  if (body.childElementCount) layout.appendChild(body);
-  if (layout.childElementCount) profile.appendChild(layout);
+  if (details.childElementCount) profile.appendChild(details);
+
+  if (!profile.childElementCount) {
+    profile.appendChild(element(doc, "p", "empty-message", "プロフィールはまだ登録されていません"));
+  }
 
   const snsLinks = [
     [textOf(site, "instagram_url"), "Instagram"],
@@ -320,7 +376,7 @@ function renderSite(doc, result, today) {
   clear(footer);
   if (email) {
     const line = element(doc, "p");
-    line.appendChild(doc.createTextNode("出演依頼・お問い合わせ: "));
+    line.appendChild(doc.createTextNode("依頼・お問い合わせ: "));
     const link = element(doc, "a", null, email);
     link.href = `mailto:${email}`;
     line.appendChild(link);
@@ -368,7 +424,7 @@ function renderHistory(doc, result) {
   const items = result.data.filter((item) => item && (textOf(item, "period") || textOf(item, "description")));
   clear(mount);
   if (!items.length) {
-    mount.appendChild(element(doc, "p", "empty-message", "経歴はまだ登録されていません"));
+    mount.appendChild(element(doc, "p", "empty-message", "出演歴の詳細はまだ登録されていません"));
     return;
   }
   const list = element(doc, "ul", "history");
@@ -405,7 +461,7 @@ function buildAchievementSlide(doc, item, index, total) {
 
   const caption = achievementCaption(item);
   const period = formatAchievementPeriod(textOf(item, "period"));
-  const alt = caption || period || "出演実績の写真";
+  const alt = caption || period || "出演歴の写真";
   appendImage(doc, slide, textOf(item, "image"), alt, "achievement-slide-image");
 
   if (caption || period) {
@@ -425,7 +481,7 @@ function mountAchievementSlideshow(doc, mount, items) {
   const slideshow = element(doc, "div", "achievement-slideshow");
   slideshow.setAttribute("role", "region");
   slideshow.setAttribute("aria-roledescription", "カルーセル");
-  slideshow.setAttribute("aria-label", "出演実績の写真");
+  slideshow.setAttribute("aria-label", "出演歴の写真");
 
   const viewport = element(doc, "div", "achievement-slideshow-viewport");
   const slides = items.map((item, index) => buildAchievementSlide(doc, item, index, items.length));
@@ -530,7 +586,7 @@ function renderAchievements(doc, result) {
   });
   clear(mount);
   if (!items.length) {
-    mount.appendChild(element(doc, "p", "empty-message", "出演実績はまだ登録されていません"));
+    mount.appendChild(element(doc, "p", "empty-message", "出演歴の写真はまだ登録されていません"));
     return;
   }
 
@@ -552,11 +608,18 @@ function renderAchievements(doc, result) {
   mount.appendChild(list);
 }
 
+function setNavVisibility(doc, sectionId, visible) {
+  doc.querySelectorAll(`nav a[href="#${sectionId}"]`).forEach((link) => {
+    link.hidden = !visible;
+  });
+}
+
 function renderGallery(doc, result) {
   const section = doc.getElementById("gallery");
   const mount = doc.getElementById("gallery-mount");
   if (!result?.ok || !Array.isArray(result.data)) {
     section.hidden = false;
+    setNavVisibility(doc, "gallery", true);
     showError(doc, mount);
     return;
   }
@@ -564,6 +627,7 @@ function renderGallery(doc, result) {
   clear(mount);
   if (!items.length) {
     section.hidden = true;
+    setNavVisibility(doc, "gallery", false);
     return;
   }
   const list = element(doc, "ul", "gallery");
@@ -580,10 +644,12 @@ function renderGallery(doc, result) {
   });
   if (!list.childElementCount) {
     section.hidden = true;
+    setNavVisibility(doc, "gallery", false);
     return;
   }
   mount.appendChild(list);
   section.hidden = false;
+  setNavVisibility(doc, "gallery", true);
 }
 
 function renderVideos(doc, result) {
@@ -592,11 +658,13 @@ function renderVideos(doc, result) {
   clear(mount);
   if (!result?.ok || !Array.isArray(result.data)) {
     section.hidden = true;
+    setNavVisibility(doc, "videos", false);
     return;
   }
   const items = result.data.filter((item) => item && safeVideoEmbedUrl(textOf(item, "video_url")));
   if (!items.length) {
     section.hidden = true;
+    setNavVisibility(doc, "videos", false);
     return;
   }
   const list = element(doc, "ul", "video-gallery");
@@ -623,18 +691,22 @@ function renderVideos(doc, result) {
   });
   if (!list.childElementCount) {
     section.hidden = true;
+    setNavVisibility(doc, "videos", false);
     return;
   }
   mount.appendChild(list);
   section.hidden = false;
+  setNavVisibility(doc, "videos", true);
 }
 
 export function renderPage(doc, content, today) {
   renderSite(doc, content.site, today);
   renderEvents(doc, content.events, today);
-  renderPerformances(doc, content.performances);
-  renderHistory(doc, content.history);
+  renderEncounter(doc, content.encounter);
   renderAchievements(doc, content.achievements);
+  renderHistory(doc, content.history);
+  renderPerformances(doc, content.performances);
+  renderMayumuto(doc, content.mayumuto);
   renderGallery(doc, content.gallery);
   renderVideos(doc, content.videos);
 }

@@ -4,9 +4,11 @@ import { renderPage } from "./render.js";
 const SOURCES = [
   ["site", "./data/site.json"],
   ["events", "./data/events.json"],
+  ["encounter", "./data/encounter.json"],
   ["performances", "./data/performances.json"],
   ["history", "./data/history.json"],
   ["achievements", "./data/achievements.json"],
+  ["mayumuto", "./data/mayumuto.json"],
   ["gallery", "./data/gallery.json"],
   ["videos", "./data/videos.json"],
 ];

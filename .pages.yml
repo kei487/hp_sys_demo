@@ -1,6 +1,7 @@
 # Pages CMS の編集画面定義。
 # 保存時に、ここに無い項目は JSON から消されることがある。
 # data/*.json のキーと fields.name を一致させる。
+# メニューの並びは、サイトのセクション順に合わせている。
 
 media:
   input: images
@@ -10,14 +11,103 @@ media:
     - image
 
 content:
+  - name: profile
+    label: プロフィール
+    type: group
+    items:
+      - name: site
+        label: プロフィール・連絡先・SNS
+        type: file
+        path: data/site.json
+        format: json
+        operations:
+          delete: false
+        fields:
+          - name: stage_name
+            label: 芸名
+            type: string
+            required: true
+          - name: real_name
+            label: 本名
+            type: string
+            description: 空欄のときは表示しません。
+          - name: tagline
+            label: 肩書き
+            type: string
+            description: ヘッダーに出る短い説明です。例）大道芸人 / パントマイム
+          - name: profile_image
+            label: ヘッダー写真
+            type: image
+            description: サイト上部に表示されます。未設定でもページは表示されます。
+          - name: catchphrase
+            label: キャッチコピー
+            type: text
+            description: プロフィール欄の見出しです。改行はそのまま反映されます。
+          - name: introduction
+            label: 紹介文
+            type: text
+            description: キャッチコピーの下に出る文章です。
+          - name: hero_image
+            label: プロフィール欄の写真
+            type: image
+            description: 紹介文の下に表示されます。未設定のときはヘッダー写真を使います。
+          - name: genre
+            label: ジャンル
+            type: string
+          - name: area
+            label: 活動エリア
+            type: string
+          - name: duration
+            label: 出演時間
+            type: string
+            description: 1回の出演の長さです。スケジュールの時刻とは別の欄です。
+          - name: contact_message
+            label: 依頼・お問い合わせの案内
+            type: text
+          - name: contact_email
+            label: メールアドレス
+            type: string
+            description: 空欄のときはメールリンクを出しません。
+          - name: inquiry_url
+            label: 問い合わせフォームのURL
+            type: string
+            description: 空欄でも構いません。
+          - name: instagram_url
+            label: InstagramのURL
+            type: string
+            description: 空欄でも構いません。SNS欄にリンクとして表示されます。
+          - name: youtube_url
+            label: YouTubeのURL
+            type: string
+            description: 空欄でも構いません。
+          - name: x_url
+            label: X（旧Twitter）のURL
+            type: string
+            description: 空欄でも構いません。
+          - name: facebook_url
+            label: FacebookのURL
+            type: string
+            description: 空欄でも構いません。
+          - name: tiktok_url
+            label: TikTokのURL
+            type: string
+            description: 空欄でも構いません。
+
   - name: events
-    label: 出演スケジュール
+    label: 今後の出演予定
     type: file
     path: data/events.json
     format: json
     list: true
     operations:
       delete: false
+    view:
+      fields: [date, title, place, status, published]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: asc
     fields:
       - name: date
         label: 出演日
@@ -62,90 +152,91 @@ content:
         default: true
         description: オフにすると、この予定はサイトに表示されません。
 
-  - name: site
-    label: 基本情報
+  - name: encounter
+    label: 大道芸との出逢い
     type: file
-    path: data/site.json
+    path: data/encounter.json
     format: json
     operations:
       delete: false
     fields:
-      - name: stage_name
-        label: 芸名
-        type: string
-        required: true
-      - name: tagline
-        label: 肩書き
-        type: string
-        description: ヘッダーに出る短い説明です。例）大道芸人 / パントマイム
-      - name: catchphrase
-        label: キャッチコピー
+      - name: body
+        label: 本文
         type: text
         description: 改行はそのままページに反映されます。
-      - name: introduction
-        label: 紹介文
-        type: text
-      - name: genre
-        label: ジャンル
-        type: string
-      - name: area
-        label: 活動エリア
-        type: string
-      - name: duration
-        label: 出演時間
-        type: string
-        description: 1回の出演の長さです。スケジュールの時刻とは別の欄です。
-      - name: biography
-        label: プロフィール文
-        type: text
-      - name: hero_image
-        label: トップ画像
+      - name: image_1
+        label: 画像1
         type: image
-        description: 未設定でもページは表示されます。
-      - name: profile_image
-        label: プロフィール写真
+        description: 未設定でも文章は表示されます。
+      - name: image_2
+        label: 画像2
         type: image
-        description: ヘッダーとプロフィール欄の両方に表示されます。未設定でもページは表示されます。
-      - name: contact_message
-        label: 問い合わせ案内
-        type: text
-      - name: contact_email
-        label: メールアドレス
-        type: string
-        description: 空欄のときはメールリンクを出しません。
-      - name: instagram_url
-        label: InstagramのURL
-        type: string
-        description: 空欄でも構いません。SNS欄にリンクとして表示されます。
-      - name: youtube_url
-        label: YouTubeのURL
-        type: string
-        description: 空欄でも構いません。
-      - name: x_url
-        label: X（旧Twitter）のURL
-        type: string
-        description: 空欄でも構いません。
-      - name: facebook_url
-        label: FacebookのURL
-        type: string
-        description: 空欄でも構いません。
-      - name: tiktok_url
-        label: TikTokのURL
-        type: string
-        description: 空欄でも構いません。
-      - name: inquiry_url
-        label: 問い合わせフォームのURL
-        type: string
-        description: 空欄でも構いません。
+        description: 未設定でも文章は表示されます。
+
+  - name: career
+    label: 出演歴
+    type: group
+    items:
+      - name: achievements
+        label: スライドショー写真
+        type: file
+        path: data/achievements.json
+        format: json
+        list: true
+        operations:
+          delete: false
+        view:
+          fields: [period, caption, image]
+          primary: caption
+          sort: [period, caption]
+        fields:
+          - name: image
+            label: 写真
+            type: image
+            required: true
+            description: スライドショーに表示する写真です。
+          - name: caption
+            label: キャプション
+            type: text
+            required: true
+            description: 写真の下に表示する説明です。例）下北沢ストリートフェス
+          - name: period
+            label: 年月
+            type: string
+            description: 例）2024年5月。空欄でも構いません。
+      - name: history
+        label: 経歴
+        type: file
+        path: data/history.json
+        format: json
+        list: true
+        operations:
+          delete: false
+        view:
+          fields: [period, description]
+          primary: period
+          sort: [period]
+        fields:
+          - name: period
+            label: 時期
+            type: string
+            description: 例）2022– や 2020–2022
+          - name: description
+            label: 内容
+            type: text
+            required: true
 
   - name: performances
-    label: パフォーマンス内容
+    label: パフォーマンス写真＆内容
     type: file
     path: data/performances.json
     format: json
     list: true
     operations:
       delete: false
+    view:
+      fields: [title, description, image]
+      primary: title
     fields:
       - name: title
         label: 演目名
@@ -159,47 +250,30 @@ content:
         type: image
         description: 未設定でもカードは表示されます。
 
-  - name: history
-    label: 経歴
+  - name: mayumuto
+    label: パントマイム舞⭐︎夢⭐︎踏について
     type: file
-    path: data/history.json
+    path: data/mayumuto.json
     format: json
-    list: true
     operations:
       delete: false
     fields:
-      - name: period
-        label: 時期
-        type: string
-        description: 例）2022– や 2020–2022
-      - name: description
-        label: 内容
+      - name: body
+        label: 本文
         type: text
-        required: true
-
-  - name: achievements
-    label: 出演実績
-    type: file
-    path: data/achievements.json
-    format: json
-    list: true
-    operations:
-      delete: false
-    fields:
-      - name: image
-        label: 写真
+        description: 改行はそのままページに反映されます。
+      - name: image_1
+        label: 画像1（任意）
         type: image
-        required: true
-        description: スライドショーに表示する写真です。
-      - name: caption
-        label: キャプション
-        type: text
-        required: true
-        description: 写真の下に表示する説明です。例）下北沢ストリートフェス
-      - name: period
-        label: 年月
-        type: string
-        description: 例）2024年5月。空欄でも構いません。
+        description: あとから追加できます。未設定でも文章は表示されます。
+      - name: image_2
+        label: 画像2（任意）
+        type: image
+        description: あとから追加できます。未設定でも文章は表示されます。
+      - name: image_3
+        label: 画像3（任意）
+        type: image
+        description: あとから追加できます。未設定でも文章は表示されます。
 
   - name: gallery
     label: 写真ギャラリー
@@ -209,6 +283,9 @@ content:
     list: true
     operations:
       delete: false
+    view:
+      fields: [caption, alt_text, image]
+      primary: caption
     fields:
       - name: image
         label: 画像
@@ -232,6 +309,9 @@ content:
     list: true
     operations:
       delete: false
+    view:
+      fields: [title, video_url, caption]
+      primary: title
     fields:
       - name: title
         label: タイトル
