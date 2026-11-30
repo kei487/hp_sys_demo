@@ -343,6 +343,9 @@ function renderSite(doc, result, today) {
   const catchphrase = textOf(site, "catchphrase");
   if (catchphrase) profile.appendChild(element(doc, "p", "lead multiline", catchphrase));
 
+  const introduction = textOf(site, "introduction");
+  if (introduction) appendRichTextBody(doc, profile, introduction);
+
   const heroImage = textOf(site, "hero_image");
   const sectionPhoto = heroImage || profileImage;
   appendImage(

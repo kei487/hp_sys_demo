@@ -43,10 +43,17 @@ content:
             label: キャッチコピー
             type: text
             description: プロフィール欄の見出しです。改行はそのまま反映されます。
+          - name: introduction
+            label: キャッチコピーと写真の間の文章
+            type: rich-text
+            description: キャッチコピーとプロフィール欄の写真の間に表示されます。空欄のときは出しません。改行はそのままページに反映されます。文章中にリンクを挿入できます（見た目の編集画面でリンクボタン、または [表示文字](https://例.com) の形式）。
+            options:
+              format: markdown
+              media: false
           - name: hero_image
             label: プロフィール欄の写真
             type: image
-            description: キャッチコピーの下に表示されます。未設定のときはヘッダー写真を使います。
+            description: キャッチコピー（と間の文章があるときはその下）に表示されます。未設定のときはヘッダー写真を使います。
           - name: genre
             label: ジャンル
             type: string
