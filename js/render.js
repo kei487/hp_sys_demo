@@ -220,6 +220,52 @@ function appendOptionalImages(doc, parent, urls, altPrefix, listClass) {
   if (list.childElementCount) parent.appendChild(list);
 }
 
+function unescapeMarkdown(value) {
+  return value.replace(/\\([\\`*_{}[\]()#+.!|-])/g, "$1");
+}
+
+function appendInlineMarkdown(doc, parent, text) {
+  const pattern = /(!)?\[((?:\\.|[^\]])+)\]\((<[^>\s]+>|[^)\s]+)\)/g;
+  let lastIndex = 0;
+  let match;
+  while ((match = pattern.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parent.appendChild(doc.createTextNode(text.slice(lastIndex, match.index)));
+    }
+    const isImage = Boolean(match[1]);
+    const label = unescapeMarkdown(match[2]);
+    if (isImage) {
+      parent.appendChild(doc.createTextNode(label));
+    } else {
+      const rawUrl = match[3].startsWith("<") && match[3].endsWith(">")
+        ? match[3].slice(1, -1)
+        : match[3];
+      const link = appendExternalLink(doc, parent, rawUrl, label, "inline-link");
+      if (!link) parent.appendChild(doc.createTextNode(match[0]));
+    }
+    lastIndex = match.index + match[0].length;
+  }
+  if (lastIndex < text.length) {
+    parent.appendChild(doc.createTextNode(text.slice(lastIndex)));
+  }
+}
+
+function appendRichTextBody(doc, parent, body) {
+  const wrap = element(doc, "div", "text rich-text");
+  const blocks = body.split(/\n{2,}/);
+  blocks.forEach((block) => {
+    if (!block.trim()) return;
+    const paragraph = element(doc, "p", null);
+    const lines = block.split("\n");
+    lines.forEach((line, index) => {
+      if (index > 0) paragraph.appendChild(doc.createElement("br"));
+      appendInlineMarkdown(doc, paragraph, line);
+    });
+    wrap.appendChild(paragraph);
+  });
+  if (wrap.childElementCount) parent.appendChild(wrap);
+}
+
 function renderStorySection(doc, mount, result, emptyMessage, altPrefix, imageKeys, listClass) {
   if (!result?.ok || !result.data || typeof result.data !== "object" || Array.isArray(result.data)) {
     showError(doc, mount);
@@ -229,7 +275,7 @@ function renderStorySection(doc, mount, result, emptyMessage, altPrefix, imageKe
   const body = textOf(data, "body");
   const images = imageKeys.map((key) => textOf(data, key));
   clear(mount);
-  if (body) mount.appendChild(element(doc, "p", "text multiline", body));
+  if (body) appendRichTextBody(doc, mount, body);
   appendOptionalImages(doc, mount, images, altPrefix, listClass);
   if (!mount.childElementCount) {
     mount.appendChild(element(doc, "p", "empty-message", emptyMessage));

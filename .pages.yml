@@ -138,8 +138,11 @@ content:
     fields:
       - name: body
         label: 本文
-        type: text
-        description: 改行はそのままページに反映されます。
+        type: rich-text
+        description: 改行はそのままページに反映されます。文章中にリンクを挿入できます（見た目の編集画面でリンクボタン、または [表示文字](https://例.com) の形式）。
+        options:
+          format: markdown
+          media: false
       - name: image_1
         label: 画像1
         type: image
@@ -236,8 +239,11 @@ content:
     fields:
       - name: body
         label: 本文
-        type: text
-        description: 改行はそのままページに反映されます。
+        type: rich-text
+        description: 改行はそのままページに反映されます。文章中にリンクを挿入できます（見た目の編集画面でリンクボタン、または [表示文字](https://例.com) の形式）。
+        options:
+          format: markdown
+          media: false
       - name: image_1
         label: 画像1（任意）
         type: image

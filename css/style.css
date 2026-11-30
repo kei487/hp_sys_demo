@@ -84,6 +84,9 @@ h2 {
 .lead { font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 800; line-height: 1.35; margin-bottom: 1rem; }
 .text { color: #444; }
 .multiline { white-space: pre-line; }
+.rich-text p { margin: 0 0 0.85em; }
+.rich-text p:last-child { margin-bottom: 0; }
+.rich-text .inline-link { font-weight: 600; overflow-wrap: anywhere; }
 .hero-image {
   width: 100%;
   height: auto;
