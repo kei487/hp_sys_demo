@@ -382,21 +382,182 @@ function renderHistory(doc, result) {
   mount.appendChild(list);
 }
 
+function achievementCaption(item) {
+  return textOf(item, "caption") || textOf(item, "description");
+}
+
+function formatAchievementPeriod(value) {
+  const period = String(value ?? "").trim();
+  if (!period) return "";
+  const match = period.match(/^(\d{4})-(\d{2})$/);
+  if (match) {
+    return `${Number(match[1])}年${Number(match[2])}月`;
+  }
+  return period;
+}
+
+function buildAchievementSlide(doc, item, index, total) {
+  const slide = element(doc, "figure", "achievement-slide");
+  slide.setAttribute("role", "group");
+  slide.setAttribute("aria-roledescription", "スライド");
+  slide.setAttribute("aria-label", `${index + 1} / ${total}`);
+  if (index !== 0) slide.hidden = true;
+
+  const caption = achievementCaption(item);
+  const period = formatAchievementPeriod(textOf(item, "period"));
+  const alt = caption || period || "出演実績の写真";
+  appendImage(doc, slide, textOf(item, "image"), alt, "achievement-slide-image");
+
+  if (caption || period) {
+    const figcaption = element(doc, "figcaption", "achievement-slide-caption");
+    if (period) figcaption.appendChild(element(doc, "span", "achievement-period", period));
+    if (caption) figcaption.appendChild(element(doc, "span", "achievement-caption multiline", caption));
+    slide.appendChild(figcaption);
+  }
+  return slide;
+}
+
+function mountAchievementSlideshow(doc, mount, items) {
+  const slideshow = element(doc, "div", "achievement-slideshow");
+  slideshow.setAttribute("role", "region");
+  slideshow.setAttribute("aria-roledescription", "カルーセル");
+  slideshow.setAttribute("aria-label", "出演実績の写真");
+
+  const viewport = element(doc, "div", "achievement-slideshow-viewport");
+  const slides = items.map((item, index) => buildAchievementSlide(doc, item, index, items.length));
+  slides.forEach((slide) => viewport.appendChild(slide));
+  slideshow.appendChild(viewport);
+
+  const controls = element(doc, "div", "achievement-slideshow-controls");
+  const prev = element(doc, "button", "achievement-nav achievement-prev", "前へ");
+  prev.type = "button";
+  prev.setAttribute("aria-label", "前の写真");
+  const next = element(doc, "button", "achievement-nav achievement-next", "次へ");
+  next.type = "button";
+  next.setAttribute("aria-label", "次の写真");
+  const playPause = element(doc, "button", "achievement-playpause", "一時停止");
+  playPause.type = "button";
+  playPause.setAttribute("aria-label", "自動再生を一時停止");
+  controls.append(prev, playPause, next);
+  slideshow.appendChild(controls);
+
+  const dots = element(doc, "div", "achievement-dots");
+  dots.setAttribute("role", "tablist");
+  dots.setAttribute("aria-label", "スライドの選択");
+  const dotButtons = items.map((_, index) => {
+    const dot = element(doc, "button", "achievement-dot", String(index + 1));
+    dot.type = "button";
+    dot.setAttribute("role", "tab");
+    dot.setAttribute("aria-label", `${index + 1}枚目`);
+    dot.setAttribute("aria-selected", index === 0 ? "true" : "false");
+    dots.appendChild(dot);
+    return dot;
+  });
+  slideshow.appendChild(dots);
+
+  let current = 0;
+  let playing = true;
+  let timer = null;
+  const INTERVAL_MS = 4000;
+
+  function show(index) {
+    current = (index + items.length) % items.length;
+    slides.forEach((slide, i) => {
+      slide.hidden = i !== current;
+    });
+    dotButtons.forEach((dot, i) => {
+      dot.setAttribute("aria-selected", i === current ? "true" : "false");
+      dot.classList.toggle("is-active", i === current);
+    });
+  }
+
+  function stopTimer() {
+    if (timer != null) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  function startTimer() {
+    stopTimer();
+    if (!playing || items.length < 2) return;
+    timer = setInterval(() => show(current + 1), INTERVAL_MS);
+  }
+
+  function setPlaying(nextPlaying) {
+    playing = nextPlaying;
+    playPause.textContent = playing ? "一時停止" : "再生";
+    playPause.setAttribute("aria-label", playing ? "自動再生を一時停止" : "自動再生を開始");
+    playPause.classList.toggle("is-paused", !playing);
+    if (playing) startTimer();
+    else stopTimer();
+  }
+
+  prev.addEventListener("click", () => {
+    show(current - 1);
+    if (playing) startTimer();
+  });
+  next.addEventListener("click", () => {
+    show(current + 1);
+    if (playing) startTimer();
+  });
+  playPause.addEventListener("click", () => setPlaying(!playing));
+  dotButtons.forEach((dot, index) => {
+    dot.addEventListener("click", () => {
+      show(index);
+      if (playing) startTimer();
+    });
+  });
+  slideshow.addEventListener("mouseenter", stopTimer);
+  slideshow.addEventListener("mouseleave", () => {
+    if (playing) startTimer();
+  });
+  slideshow.addEventListener("focusin", stopTimer);
+  slideshow.addEventListener("focusout", (event) => {
+    if (!slideshow.contains(event.relatedTarget) && playing) startTimer();
+  });
+
+  if (items.length < 2) {
+    controls.hidden = true;
+    dots.hidden = true;
+  } else {
+    show(0);
+    setPlaying(true);
+  }
+
+  mount.appendChild(slideshow);
+}
+
 function renderAchievements(doc, result) {
   const mount = doc.getElementById("achievements-mount");
   if (!result?.ok || !Array.isArray(result.data)) {
     showError(doc, mount);
     return;
   }
-  const items = result.data.filter((item) => item && textOf(item, "description"));
+  const items = result.data.filter((item) => {
+    if (!item) return false;
+    return Boolean(safeHttpUrl(textOf(item, "image")) || achievementCaption(item) || textOf(item, "period"));
+  });
   clear(mount);
   if (!items.length) {
     mount.appendChild(element(doc, "p", "empty-message", "出演実績はまだ登録されていません"));
     return;
   }
+
+  const withPhotos = items.filter((item) => safeHttpUrl(textOf(item, "image")));
+  if (withPhotos.length) {
+    mountAchievementSlideshow(doc, mount, withPhotos);
+    return;
+  }
+
   const list = element(doc, "ul", "achievements");
   items.forEach((item) => {
-    list.appendChild(element(doc, "li", null, textOf(item, "description")));
+    const row = doc.createElement("li");
+    const period = formatAchievementPeriod(textOf(item, "period"));
+    const caption = achievementCaption(item);
+    if (period) row.appendChild(element(doc, "span", "achievement-period", period));
+    if (caption) row.appendChild(element(doc, "span", "achievement-caption multiline", caption));
+    list.appendChild(row);
   });
   mount.appendChild(list);
 }

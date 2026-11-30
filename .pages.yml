@@ -186,10 +186,20 @@ content:
     operations:
       delete: false
     fields:
-      - name: description
-        label: 内容
+      - name: image
+        label: 写真
+        type: image
+        required: true
+        description: スライドショーに表示する写真です。
+      - name: caption
+        label: キャプション
         type: text
         required: true
+        description: 写真の下に表示する説明です。例）下北沢ストリートフェス
+      - name: period
+        label: 年月
+        type: string
+        description: 例）2024年5月。空欄でも構いません。
 
   - name: gallery
     label: 写真ギャラリー

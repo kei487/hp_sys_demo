@@ -175,8 +175,113 @@ tr.canceled td { color: #555; }
 .history li:last-child { border-bottom: none; }
 .history .year { flex: 0 0 6.5rem; font-size: 0.875rem; color: #888; font-weight: 600; }
 .history .desc { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.achievements { padding-left: 1.25rem; color: #444; }
-.achievements li { margin-bottom: 0.4rem; overflow-wrap: anywhere; }
+.achievements { list-style: none; color: #444; }
+.achievements li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid #eee;
+  overflow-wrap: anywhere;
+}
+.achievements li:last-child { border-bottom: none; }
+.achievement-slideshow {
+  background: #fff;
+  border: 1px solid #f0d9b5;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.achievement-slideshow-viewport {
+  position: relative;
+  background: #1a1a2e;
+}
+.achievement-slide {
+  margin: 0;
+  display: grid;
+  gap: 0;
+}
+.achievement-slide[hidden] { display: none; }
+.achievement-slide-image {
+  width: 100%;
+  max-height: min(70vh, 520px);
+  object-fit: contain;
+  display: block;
+  background: #1a1a2e;
+}
+.achievement-slide-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+  padding: 0.85rem 1rem;
+  background: #fff;
+  border-top: 1px solid #f0d9b5;
+}
+.achievement-period {
+  flex: 0 0 auto;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #e74c3c;
+}
+.achievement-caption {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-size: 0.95rem;
+  color: #333;
+  overflow-wrap: anywhere;
+}
+.achievement-slideshow-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 0.25rem;
+  background: #fff;
+}
+.achievement-nav,
+.achievement-playpause {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.45rem 0.9rem;
+  border: 2px solid #1a1a2e;
+  border-radius: 4px;
+  background: #fff;
+  color: #1a1a2e;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.achievement-nav:hover,
+.achievement-playpause:hover {
+  background: #fff3e0;
+}
+.achievement-playpause.is-paused {
+  background: #1a1a2e;
+  color: #fff;
+}
+.achievement-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.75rem 1rem 1rem;
+  background: #fff;
+}
+.achievement-dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #d4b896;
+  color: transparent;
+  font-size: 0;
+  cursor: pointer;
+}
+.achievement-dot.is-active,
+.achievement-dot[aria-selected="true"] {
+  background: #e74c3c;
+}
 .gallery {
   list-style: none;
   display: grid;
