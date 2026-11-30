@@ -401,7 +401,7 @@ function buildAchievementSlide(doc, item, index, total) {
   slide.setAttribute("role", "group");
   slide.setAttribute("aria-roledescription", "スライド");
   slide.setAttribute("aria-label", `${index + 1} / ${total}`);
-  if (index !== 0) slide.hidden = true;
+  if (index === 0) slide.classList.add("is-active");
 
   const caption = achievementCaption(item);
   const period = formatAchievementPeriod(textOf(item, "period"));
@@ -418,6 +418,10 @@ function buildAchievementSlide(doc, item, index, total) {
 }
 
 function mountAchievementSlideshow(doc, mount, items) {
+  const INTERVAL_MS = 5000;
+  const FADE_MS = 700;
+  const CAPTION_DELAY_MS = INTERVAL_MS / 2;
+
   const slideshow = element(doc, "div", "achievement-slideshow");
   slideshow.setAttribute("role", "region");
   slideshow.setAttribute("aria-roledescription", "カルーセル");
@@ -426,105 +430,91 @@ function mountAchievementSlideshow(doc, mount, items) {
   const viewport = element(doc, "div", "achievement-slideshow-viewport");
   const slides = items.map((item, index) => buildAchievementSlide(doc, item, index, items.length));
   slides.forEach((slide) => viewport.appendChild(slide));
-  slideshow.appendChild(viewport);
 
-  const controls = element(doc, "div", "achievement-slideshow-controls");
-  const prev = element(doc, "button", "achievement-nav achievement-prev", "前へ");
-  prev.type = "button";
-  prev.setAttribute("aria-label", "前の写真");
-  const next = element(doc, "button", "achievement-nav achievement-next", "次へ");
-  next.type = "button";
-  next.setAttribute("aria-label", "次の写真");
-  const playPause = element(doc, "button", "achievement-playpause", "一時停止");
+  const playPause = element(doc, "button", "achievement-playpause");
   playPause.type = "button";
   playPause.setAttribute("aria-label", "自動再生を一時停止");
-  controls.append(prev, playPause, next);
-  slideshow.appendChild(controls);
-
-  const dots = element(doc, "div", "achievement-dots");
-  dots.setAttribute("role", "tablist");
-  dots.setAttribute("aria-label", "スライドの選択");
-  const dotButtons = items.map((_, index) => {
-    const dot = element(doc, "button", "achievement-dot", String(index + 1));
-    dot.type = "button";
-    dot.setAttribute("role", "tab");
-    dot.setAttribute("aria-label", `${index + 1}枚目`);
-    dot.setAttribute("aria-selected", index === 0 ? "true" : "false");
-    dots.appendChild(dot);
-    return dot;
-  });
-  slideshow.appendChild(dots);
+  playPause.innerHTML = '<span class="achievement-playpause-icon" aria-hidden="true"></span>';
+  viewport.appendChild(playPause);
+  slideshow.appendChild(viewport);
 
   let current = 0;
-  let playing = true;
-  let timer = null;
-  const INTERVAL_MS = 4000;
+  let playing = items.length > 1;
+  let advanceTimer = null;
+  let captionTimer = null;
 
-  function show(index) {
-    current = (index + items.length) % items.length;
-    slides.forEach((slide, i) => {
-      slide.hidden = i !== current;
-    });
-    dotButtons.forEach((dot, i) => {
-      dot.setAttribute("aria-selected", i === current ? "true" : "false");
-      dot.classList.toggle("is-active", i === current);
-    });
-  }
-
-  function stopTimer() {
-    if (timer != null) {
-      clearInterval(timer);
-      timer = null;
+  function clearTimers() {
+    if (advanceTimer != null) {
+      clearTimeout(advanceTimer);
+      advanceTimer = null;
+    }
+    if (captionTimer != null) {
+      clearTimeout(captionTimer);
+      captionTimer = null;
     }
   }
 
-  function startTimer() {
-    stopTimer();
+  function hideCaptions() {
+    slides.forEach((slide) => slide.classList.remove("is-caption-visible"));
+  }
+
+  function scheduleCaption() {
+    if (captionTimer != null) {
+      clearTimeout(captionTimer);
+      captionTimer = null;
+    }
+    const active = slides[current];
+    if (!active?.querySelector(".achievement-slide-caption")) return;
+    captionTimer = setTimeout(() => {
+      captionTimer = null;
+      if (slides[current] === active) active.classList.add("is-caption-visible");
+    }, CAPTION_DELAY_MS);
+  }
+
+  function show(index) {
+    current = (index + items.length) % items.length;
+    hideCaptions();
+    slides.forEach((slide, i) => {
+      slide.classList.toggle("is-active", i === current);
+    });
+    scheduleCaption();
+  }
+
+  function scheduleAdvance() {
+    if (advanceTimer != null) {
+      clearTimeout(advanceTimer);
+      advanceTimer = null;
+    }
     if (!playing || items.length < 2) return;
-    timer = setInterval(() => show(current + 1), INTERVAL_MS);
+    advanceTimer = setTimeout(() => {
+      advanceTimer = null;
+      show(current + 1);
+      scheduleAdvance();
+    }, INTERVAL_MS);
   }
 
   function setPlaying(nextPlaying) {
-    playing = nextPlaying;
-    playPause.textContent = playing ? "一時停止" : "再生";
-    playPause.setAttribute("aria-label", playing ? "自動再生を一時停止" : "自動再生を開始");
+    playing = nextPlaying && items.length > 1;
     playPause.classList.toggle("is-paused", !playing);
-    if (playing) startTimer();
-    else stopTimer();
+    playPause.setAttribute("aria-label", playing ? "自動再生を一時停止" : "自動再生を開始");
+    clearTimers();
+    if (playing) {
+      if (!slides[current].classList.contains("is-caption-visible")) scheduleCaption();
+      scheduleAdvance();
+    }
   }
 
-  prev.addEventListener("click", () => {
-    show(current - 1);
-    if (playing) startTimer();
-  });
-  next.addEventListener("click", () => {
-    show(current + 1);
-    if (playing) startTimer();
-  });
   playPause.addEventListener("click", () => setPlaying(!playing));
-  dotButtons.forEach((dot, index) => {
-    dot.addEventListener("click", () => {
-      show(index);
-      if (playing) startTimer();
-    });
-  });
-  slideshow.addEventListener("mouseenter", stopTimer);
-  slideshow.addEventListener("mouseleave", () => {
-    if (playing) startTimer();
-  });
-  slideshow.addEventListener("focusin", stopTimer);
-  slideshow.addEventListener("focusout", (event) => {
-    if (!slideshow.contains(event.relatedTarget) && playing) startTimer();
-  });
 
-  if (items.length < 2) {
-    controls.hidden = true;
-    dots.hidden = true;
-  } else {
-    show(0);
+  show(0);
+  if (items.length > 1) {
     setPlaying(true);
+  } else {
+    playPause.hidden = true;
+    scheduleCaption();
   }
 
+  slideshow.style.setProperty("--achievement-fade-ms", `${FADE_MS}ms`);
   mount.appendChild(slideshow);
 }
 
