@@ -589,13 +589,12 @@ function renderGallery(doc, result) {
 function renderVideos(doc, result) {
   const section = doc.getElementById("videos");
   const mount = doc.getElementById("videos-mount");
+  clear(mount);
   if (!result?.ok || !Array.isArray(result.data)) {
-    section.hidden = false;
-    showError(doc, mount);
+    section.hidden = true;
     return;
   }
-  const items = result.data.filter((item) => item && (textOf(item, "title") || textOf(item, "caption") || safeVideoEmbedUrl(textOf(item, "video_url"))));
-  clear(mount);
+  const items = result.data.filter((item) => item && safeVideoEmbedUrl(textOf(item, "video_url")));
   if (!items.length) {
     section.hidden = true;
     return;
