@@ -191,6 +191,7 @@ tr.canceled td { color: #555; }
 .event-card div { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.35rem; }
 .event-card dt { color: #888; font-size: 0.8rem; }
 .event-card dd { margin: 0; overflow-wrap: anywhere; }
+#performance-intro:not(:empty) { margin-bottom: 1rem; }
 .cards { list-style: none; display: grid; gap: 1rem; }
 .cards li { background: #fff; border: 1px solid #f0d9b5; border-left: 4px solid #f39c12; border-radius: 6px; padding: 1.25rem; }
 .cards h3 { font-size: 1rem; color: #c0392b; margin-bottom: 0.4rem; overflow-wrap: anywhere; }

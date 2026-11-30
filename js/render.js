@@ -439,6 +439,17 @@ function renderSns(doc, result) {
   }
 }
 
+function renderPerformanceIntro(doc, result) {
+  const mount = doc.getElementById("performance-intro");
+  if (!result?.ok || !result.data || typeof result.data !== "object" || Array.isArray(result.data)) {
+    showError(doc, mount);
+    return;
+  }
+  const body = textOf(result.data, "body");
+  clear(mount);
+  if (body) appendRichTextBody(doc, mount, body);
+}
+
 function renderPerformances(doc, result) {
   const mount = doc.getElementById("performance-mount");
   if (!result?.ok || !Array.isArray(result.data)) {
@@ -754,6 +765,7 @@ export function renderPage(doc, content, today) {
   renderEncounter(doc, content.encounter);
   renderAchievements(doc, content.achievements);
   renderHistory(doc, content.history);
+  renderPerformanceIntro(doc, content.performanceIntro);
   renderPerformances(doc, content.performances);
   renderMayumuto(doc, content.mayumuto);
   renderGallery(doc, content.gallery);

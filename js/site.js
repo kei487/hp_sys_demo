@@ -5,6 +5,7 @@ const SOURCES = [
   ["site", "./data/site.json"],
   ["events", "./data/events.json"],
   ["encounter", "./data/encounter.json"],
+  ["performanceIntro", "./data/performance_intro.json"],
   ["performances", "./data/performances.json"],
   ["history", "./data/history.json"],
   ["achievements", "./data/achievements.json"],

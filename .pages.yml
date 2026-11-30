@@ -207,27 +207,46 @@ content:
 
   - name: performances
     label: パフォーマンス写真＆内容
-    type: file
-    path: data/performances.json
-    format: json
-    list: true
-    operations:
-      delete: false
-    view:
-      fields: [title, description, image]
-      primary: title
-    fields:
-      - name: title
-        label: 演目名
-        type: string
-        required: true
-      - name: description
-        label: 説明
-        type: text
-      - name: image
-        label: 画像
-        type: image
-        description: 未設定でもカードは表示されます。
+    type: group
+    items:
+      - name: performance_intro
+        label: 見出しの下の文章
+        type: file
+        path: data/performance_intro.json
+        format: json
+        operations:
+          delete: false
+        fields:
+          - name: body
+            label: 文章
+            type: rich-text
+            description: 「パフォーマンス写真＆内容」の見出しと写真の間に表示されます。空欄のときは出しません。改行はそのままページに反映されます。文章中にリンクを挿入できます（見た目の編集画面でリンクボタン、または [表示文字](https://例.com) の形式）。
+            options:
+              format: markdown
+              media: false
+      - name: performance_list
+        label: 写真と演目
+        type: file
+        path: data/performances.json
+        format: json
+        list: true
+        operations:
+          delete: false
+        view:
+          fields: [title, description, image]
+          primary: title
+        fields:
+          - name: title
+            label: 演目名
+            type: string
+            required: true
+          - name: description
+            label: 説明
+            type: text
+          - name: image
+            label: 画像
+            type: image
+            description: 未設定でもカードは表示されます。
 
   - name: mayumuto
     label: パントマイム舞⭐︎夢⭐︎踏について
